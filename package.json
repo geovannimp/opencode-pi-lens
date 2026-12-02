@@ -5,9 +5,9 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/meyverick/ocp.git",
-    "directory": "modules/pilens-bridge"
+    "url": "git+https://github.com/geovannimp/pi-lens-bridge.git"
   },
+  "homepage": "https://github.com/geovannimp/pi-lens-bridge",
   "engines": {
     "node": ">=22.19.0"
   },
