@@ -111,7 +111,7 @@ async function runProbe(deps, now) {
     }
     if (!isNewer(latest, installed))
         return;
-    console.error(sanitize(`[pilens-bridge] pi-lens ${latest} available (installed ${installed}) — run \`npm i -g pi-lens\``, 500));
+    console.error(sanitize(`[opencode-pi-lens] pi-lens ${latest} available (installed ${installed}) — update the plugin to bundle it`, 500));
 }
 async function readStamp(storage) {
     const value = await storage.get(UPDATE_STORAGE_KEY);

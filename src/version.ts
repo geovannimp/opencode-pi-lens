@@ -153,7 +153,7 @@ async function runProbe(deps: UpdateDeps, now: number) {
   if (!isNewer(latest, installed)) return
   console.error(
     sanitize(
-      `[pilens-bridge] pi-lens ${latest} available (installed ${installed}) — run \`npm i -g pi-lens\``,
+      `[opencode-pi-lens] pi-lens ${latest} available (installed ${installed}) — update the plugin to bundle it`,
       500,
     ),
   )

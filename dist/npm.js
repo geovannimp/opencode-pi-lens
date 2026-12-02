@@ -14,7 +14,7 @@ export function npmExecutable(platform = process.platform) {
     return platform === "win32" ? "npm.cmd" : "npm";
 }
 export function isolatedNpm(source = process.env, platform = process.platform) {
-    const directory = mkdtempSync(path.join(os.tmpdir(), "pilens-bridge-npm-"));
+    const directory = mkdtempSync(path.join(os.tmpdir(), "opencode-pi-lens-npm-"));
     const userconfig = path.join(directory, "npmrc");
     writeFileSync(userconfig, "");
     const env = {

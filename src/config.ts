@@ -151,12 +151,12 @@ function readCommand(
   }
   if (!allowCommandOverride) {
     throw new Error(
-      "pilens-bridge: options.command requires options.allowCommandOverride: true because it executes a configuration-supplied program",
+      "opencode-pi-lens: options.command requires options.allowCommandOverride: true because it executes a configuration-supplied program",
     )
   }
   const command = readStrings(value, "command")
   if (command === undefined || command.length === 0) {
-    throw new Error("pilens-bridge: options.command must be a non-empty array of strings")
+    throw new Error("opencode-pi-lens: options.command must be a non-empty array of strings")
   }
   return command
 }
@@ -164,11 +164,11 @@ function readCommand(
 function readExclude(value: unknown): readonly string[] {
   const patterns = readStrings(value, "exclude") ?? defaultConfig.exclude
   if (patterns.length > MAX_EXCLUDE_PATTERNS) {
-    throw new Error(`pilens-bridge: options.exclude must contain at most ${MAX_EXCLUDE_PATTERNS} patterns`)
+    throw new Error(`opencode-pi-lens: options.exclude must contain at most ${MAX_EXCLUDE_PATTERNS} patterns`)
   }
   if (patterns.some((pattern) => pattern.length > MAX_EXCLUDE_PATTERN_CHARS)) {
     throw new Error(
-      `pilens-bridge: options.exclude patterns must be at most ${MAX_EXCLUDE_PATTERN_CHARS} characters`,
+      `opencode-pi-lens: options.exclude patterns must be at most ${MAX_EXCLUDE_PATTERN_CHARS} characters`,
     )
   }
   return patterns
@@ -177,7 +177,7 @@ function readExclude(value: unknown): readonly string[] {
 function readStrings(value: unknown, name: string): readonly string[] | undefined {
   if (value === undefined) return undefined
   if (!Array.isArray(value) || value.some((item) => typeof item !== "string" || item.trim().length === 0)) {
-    throw new Error(`pilens-bridge: options.${name} must be an array of non-empty strings`)
+    throw new Error(`opencode-pi-lens: options.${name} must be an array of non-empty strings`)
   }
   return value as readonly string[]
 }
@@ -185,7 +185,7 @@ function readStrings(value: unknown, name: string): readonly string[] | undefine
 function readNumber(value: unknown, name: string): number | undefined {
   if (value === undefined) return undefined
   if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
-    throw new Error(`pilens-bridge: options.${name} must be a finite number >= 0`)
+    throw new Error(`opencode-pi-lens: options.${name} must be a finite number >= 0`)
   }
   return value
 }
@@ -193,7 +193,7 @@ function readNumber(value: unknown, name: string): number | undefined {
 function readBoolean(value: unknown, name: string): boolean | undefined {
   if (value === undefined) return undefined
   if (typeof value !== "boolean") {
-    throw new Error(`pilens-bridge: options.${name} must be a boolean`)
+    throw new Error(`opencode-pi-lens: options.${name} must be a boolean`)
   }
   return value
 }

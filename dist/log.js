@@ -6,7 +6,7 @@ export function createLog() {
         if (seen.has(kind))
             return;
         seen.add(kind);
-        console.error(`[pilens-bridge] ${sanitize(message, 1_000)}`);
+        console.error(`[opencode-pi-lens] ${sanitize(message, 1_000)}`);
     };
 }
 export function describe(error) {

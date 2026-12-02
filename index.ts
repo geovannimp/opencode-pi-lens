@@ -34,9 +34,9 @@ import { createWarmGate } from "./src/warm.ts"
 import { createRegistrationTracker } from "./src/worklist.ts"
 
 const OFF_LABEL =
-  "pi-lens bridge inactive: pi-lens not found — install it with `npm i -g pi-lens`; no diagnostics will be injected until then."
+  "opencode-pi-lens inactive: pi-lens was not found — reinstall the plugin or install pi-lens; no diagnostics will be injected until then."
 const RECOVERING_LABEL =
-  "pi-lens bridge unavailable: pi-lens stopped responding — the bridge is rechecking; no diagnostics are injected until it recovers."
+  "opencode-pi-lens unavailable: pi-lens stopped responding — rechecking; no diagnostics are injected until it recovers."
 const LABELED_SESSIONS = 500
 const MCP_RETRY_INITIAL_MS = 60_000
 const MCP_RETRY_MAX_MS = 5 * 60_000
@@ -61,7 +61,7 @@ interface AnalysisContext {
 }
 
 export default {
-  id: "pilens-bridge",
+  id: "opencode-pi-lens",
   async setup(ctx: Plugin.Context) {
     const log = createLog()
     const { config, blockedOptions } = resolveConfig(ctx.options)

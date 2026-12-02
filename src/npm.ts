@@ -26,7 +26,7 @@ export function isolatedNpm(
   source: NodeJS.ProcessEnv = process.env,
   platform: NodeJS.Platform = process.platform,
 ): IsolatedNpm {
-  const directory = mkdtempSync(path.join(os.tmpdir(), "pilens-bridge-npm-"))
+  const directory = mkdtempSync(path.join(os.tmpdir(), "opencode-pi-lens-npm-"))
   const userconfig = path.join(directory, "npmrc")
   writeFileSync(userconfig, "")
   const env: NodeJS.ProcessEnv = {

@@ -1,7 +1,7 @@
 {
   "name": "opencode-pi-lens",
   "version": "2.2.5",
-  "description": "Self-contained pi-lens bridge for OpenCode V2; bundles pi-lens and its optional peers.",
+  "description": "Self-contained OpenCode V2 plugin that bundles pi-lens and its optional peers.",
   "license": "MIT",
   "publishConfig": {
     "access": "public"
