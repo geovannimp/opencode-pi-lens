@@ -30,14 +30,22 @@ OpenCode 2.4.3 returns patch targets in `metadata.files` with `status` values `a
 ## Requirements
 
 - OpenCode 2.4.3 (tested)
-- pi-lens 4.5.3, resolvable from `PATH` or the npm global root
 - Node 22.19 or newer
+- pi-lens 4.5.3, installed with the two packages it imports
 
-pi-lens 4.5.3 imports `@earendil-works/pi-tui` and `typebox` at load time but lists them as optional peer dependencies. Install them explicitly if pi-lens fails with `ERR_MODULE_NOT_FOUND`:
+pi-lens 4.5.3 imports `@earendil-works/pi-tui` and `typebox` at load time but marks both as optional peer dependencies. npm skips optional peers, and `--include=peer` does not change that, so a plain `npm install pi-lens` cannot start. Install all three in the same prefix:
 
 ```sh
-npm install --save-exact @earendil-works/pi-tui@1.7.0 typebox@1.4.7 --ignore-scripts
+# global install (typical)
+npm install -g pi-lens@4.5.3 @earendil-works/pi-tui@1.7.0 typebox@1.4.7
+
+# project-local install
+npm install pi-lens@4.5.3 @earendil-works/pi-tui@1.7.0 typebox@1.4.7
 ```
+
+The prefix matters. The peers must sit next to pi-lens in the same `node_modules`, because pi-lens resolves them from its own location. The bridge cannot fix this.
+
+This is a packaging issue in pi-lens 4.5.3, the latest release at the time of writing. The upstream fix is to move both packages into `dependencies`. Until that lands, the combined install is the shortest route.
 
 ## Use
 
