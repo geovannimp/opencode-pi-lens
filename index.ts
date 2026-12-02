@@ -49,6 +49,7 @@ type CompletionEvent = {
   result: {
     readonly output?: unknown
     readonly content?: unknown
+    readonly metadata?: unknown
   }
 }
 
@@ -314,6 +315,7 @@ export default {
             tool: event.tool,
             input: event.input,
             output: event.result.output,
+            metadata: event.result.metadata,
             sessionID: String(event.sessionID),
           },
           (error) => log("injection", `post-edit analysis failed: ${sanitize(describe(error), 300)}`),
@@ -408,6 +410,7 @@ export default {
         tool: event.tool,
         input: event.input,
         output: event.result.output,
+        metadata: event.result.metadata,
       })
         .map((file) => resolvePath(ctx.location.directory, file))
         .filter((file) => !isExcluded(coverage, file))

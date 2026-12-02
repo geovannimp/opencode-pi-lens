@@ -18,7 +18,7 @@
 import { type Analysis, analyzeFile, classifyCoverage } from "./analyze.ts"
 import type { Config } from "./config.ts"
 import { type Cooldown, type Coverage, isExcluded } from "./coverage.ts"
-import { editedFiles, resolvePath, type ToolCompletion } from "./files.ts"
+import { display, editedFiles, resolvePath, type ToolCompletion } from "./files.ts"
 import { describe } from "./log.ts"
 import {
   type AnalysisPool,
@@ -261,7 +261,14 @@ export async function buildInjection(
         continue
       }
       if (coverage === "partial") {
-        notifyFile(file, { outcome: "skipped", reason: "coverage partial (deferred/silent)" })
+        const report = parseReport(analysis.stdout)
+        const total = report.findings.length + report.hidden
+        notifyFile(file, total > 0 ? { outcome: "findings", count: total } : { outcome: "clean" })
+        const block = renderReport(report, runtime.config.maxFindings, { partial: true })
+        blocks.push(
+          block ??
+            `pi-lens: ${display(runtime.directory, file)} not fully checked — diagnostics are incomplete (no findings reported).`,
+        )
         continue
       }
       const report = parseReport(analysis.stdout)

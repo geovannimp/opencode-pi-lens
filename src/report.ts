@@ -92,11 +92,16 @@ export function parseReport(stdout: string): Report {
  * worth saying. A clean file reaches this function as empty stdout, which is
  * the one case that must stay silent.
  */
-export function renderReport(report: Report, maxFindings: number): string | undefined {
+export function renderReport(
+  report: Report,
+  maxFindings: number,
+  options?: { readonly partial?: boolean },
+): string | undefined {
   if (report.findings.length === 0 && report.notes.length === 0 && report.extras.length === 0)
     return undefined
 
-  const heading = report.file === undefined ? "pi-lens findings" : `pi-lens findings — ${report.file}`
+  const label = options?.partial === true ? "pi-lens findings (partial coverage)" : "pi-lens findings"
+  const heading = report.file === undefined ? label : `${label} — ${report.file}`
   const lines = [report.counts === undefined ? heading : `${heading}: ${report.counts}`]
 
   const shown = report.findings.slice(0, Math.max(0, maxFindings))

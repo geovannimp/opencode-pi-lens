@@ -12,6 +12,7 @@ export interface ToolCompletion {
   readonly tool: string
   readonly input: unknown
   readonly output: unknown
+  readonly metadata?: unknown
 }
 
 export function editedFiles(completion: ToolCompletion): readonly string[] {
@@ -20,9 +21,12 @@ export function editedFiles(completion: ToolCompletion): readonly string[] {
     return file === undefined ? [] : [file]
   }
   if (completion.tool === "patch") {
-    return readApplied(completion.output)
-      .filter((item) => item.type !== "delete")
-      .map((item) => item.target)
+    return unique([
+      ...readApplied(completion.output)
+        .filter((item) => item.type !== "delete")
+        .map((item) => item.target),
+      ...readMetadataFiles(completion.metadata),
+    ])
   }
   return []
 }
@@ -46,6 +50,31 @@ function readPath(input: unknown): string | undefined {
   if (typeof input !== "object" || input === null) return undefined
   const value = (input as { path?: unknown }).path
   return typeof value === "string" && value.length > 0 ? value : undefined
+}
+
+function readMetadataFiles(metadata: unknown): readonly string[] {
+  if (typeof metadata !== "object" || metadata === null || !("files" in metadata)) return []
+  const files = metadata.files
+  if (!Array.isArray(files)) return []
+  return files.flatMap((item) => {
+    if (typeof item !== "object" || item === null || !("status" in item) || !("file" in item)) {
+      return []
+    }
+    const { status, file } = item
+    if (typeof status !== "string" || typeof file !== "string") return []
+    return status === "deleted" ? [] : [file]
+  })
+}
+
+function unique(files: readonly string[]): readonly string[] {
+  const seen = new Set<string>()
+  const result: string[] = []
+  for (const file of files) {
+    if (seen.has(file)) continue
+    seen.add(file)
+    result.push(file)
+  }
+  return result
 }
 
 function readApplied(output: unknown): readonly { type: string; target: string }[] {
