@@ -1,13 +1,13 @@
 {
-  "name": "pi-lens-bridge",
+  "name": "opencode-pi-lens",
   "version": "2.2.4",
   "description": "OpenCode V2 plugin that pushes pi-lens findings into agent context after edits, and settles pi-lens turn-end when a session execution finishes",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/geovannimp/pi-lens-bridge.git"
+    "url": "git+https://github.com/geovannimp/opencode-pi-lens.git"
   },
-  "homepage": "https://github.com/geovannimp/pi-lens-bridge",
+  "homepage": "https://github.com/geovannimp/opencode-pi-lens",
   "engines": {
     "node": ">=22.19.0"
   },

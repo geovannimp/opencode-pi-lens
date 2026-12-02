@@ -1,4 +1,4 @@
-# pi-lens-bridge (unofficial fork)
+# opencode-pi-lens (unofficial fork)
 
 A fork of `pi-lens-bridge@2.2.4`, the OpenCode V2 plugin that appends pi-lens findings to edit results. This fork fixes two problems found while testing OpenCode 2.4.3 with pi-lens 4.5.3. It is not published to npm.
 
@@ -47,7 +47,7 @@ Point the OpenCode plugin entry at this directory:
 {
   "plugins": [
     {
-      "package": "/absolute/path/to/pi-lens-bridge",
+      "package": "/absolute/path/to/opencode-pi-lens",
       "options": { "cooldownMs": 0 }
     }
   ],
@@ -57,7 +57,7 @@ Point the OpenCode plugin entry at this directory:
 
 `cooldownMs` is optional. `0` removes the delay between analyses of the same file. Leave the bridge's MCP registration enabled, and do not add a second `pi-lens` server.
 
-You can also install the directory into a project (`npm install /path/to/pi-lens-bridge`) and use the package name `pi-lens-bridge` in the plugin entry.
+You can also install the directory into a project (`npm install /path/to/opencode-pi-lens`) and use the package name `opencode-pi-lens` in the plugin entry.
 
 ## Tests
 
