@@ -1,8 +1,11 @@
 {
   "name": "opencode-pi-lens",
-  "version": "2.2.4",
-  "description": "OpenCode V2 plugin that pushes pi-lens findings into agent context after edits, and settles pi-lens turn-end when a session execution finishes",
+  "version": "2.2.5",
+  "description": "Self-contained pi-lens bridge for OpenCode V2; bundles pi-lens and its optional peers.",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/geovannimp/opencode-pi-lens.git"
@@ -27,16 +30,14 @@
     "@opentui/solid": ">=0.6.8",
     "solid-js": ">=1.9.0"
   },
+  "dependencies": {
+    "@earendil-works/pi-tui": "1.7.0",
+    "pi-lens": "4.5.3",
+    "typebox": "1.4.7"
+  },
   "scripts": {
-    "format": "biome format --write .",
-    "format:check": "biome format .",
-    "lint": "biome lint .",
-    "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.ts",
-    "pack:audit": "node scripts/pack-audit.mjs",
-    "prepublishOnly": "node scripts/pack-audit.mjs",
-    "build": "tsc -p tsconfig.dist.json && bun scripts/build-tui.mjs",
-    "prepack": "npm run build"
+    "prepublishOnly": "node --test test/*.test.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.3",

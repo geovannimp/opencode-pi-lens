@@ -1,8 +1,10 @@
 /**
- * Finds the user-installed pi-lens package and derives both commands from it.
+ * Finds the pi-lens package and derives both commands from it.
  *
- * Ladder: an explicit command, the executable on PATH (including Windows shims),
- * then the npm global root. Both the analysis CLI and the MCP server come from
+ * Ladder: an explicit command, the plugin's own `pi-lens` dependency, the
+ * executable on PATH (including Windows shims), then the npm global root. The
+ * self root is trusted because it ships with the plugin; PATH candidates inside
+ * the workspace are not. Both the analysis CLI and the MCP server come from
  * the resolved package's public `bin` metadata (falling back to the historical
  * `dist/mcp` layout), so the warm side-channel can never meet a differently
  * built server and an internal file move does not turn the bridge off.
@@ -13,6 +15,7 @@
 
 import { execFile } from "node:child_process"
 import { statSync } from "node:fs"
+import { createRequire } from "node:module"
 import path from "node:path"
 import { promisify } from "node:util"
 import { isolatedNpm, npmExecutable } from "./npm.ts"
@@ -45,6 +48,8 @@ export interface Resolver {
 }
 
 export interface Probes {
+  /** The pi-lens package root bundled with the plugin. */
+  readonly selfRoot?: () => string | undefined
   /** First existing pi-lens-analyze path on the process PATH. */
   readonly pathCandidate?: () => string | undefined
   /** The npm global node_modules directory. */
@@ -192,6 +197,12 @@ async function locate(
     }
   }
 
+  const selfRoot = probes.selfRoot?.()
+  if (selfRoot !== undefined) {
+    const resolution = resolutionAt(selfRoot, node)
+    if (resolution !== undefined) return resolution
+  }
+
   const candidate = probes.pathCandidate?.()
   if (candidate !== undefined) {
     const root = packageRootOf(candidate)
@@ -220,6 +231,14 @@ export function defaultProbes(deps: ProbeDeps = {}): Probes {
   const execute = deps.run ?? run
   const workspace = deps.directory
   return {
+    selfRoot() {
+      try {
+        const require = createRequire(import.meta.url)
+        return path.dirname(require.resolve("pi-lens/package.json"))
+      } catch {
+        return undefined
+      }
+    },
     pathCandidate() {
       const segments = (env.PATH ?? env.Path ?? "").split(path.delimiter)
       for (const segment of segments) {

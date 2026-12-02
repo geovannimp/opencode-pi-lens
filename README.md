@@ -1,6 +1,6 @@
 # opencode-pi-lens (unofficial fork)
 
-A fork of `pi-lens-bridge@2.2.4`, the OpenCode V2 plugin that appends pi-lens findings to edit results. This fork fixes two problems found while testing OpenCode 2.4.3 with pi-lens 4.5.3. It is not published to npm.
+A fork of `pi-lens-bridge@2.2.4`, the OpenCode V2 plugin that appends pi-lens findings to edit results. This fork fixes two problems found while testing OpenCode 2.4.3 with pi-lens 4.5.3, and bundles pi-lens with the optional peers it imports so the plugin is self-contained.
 
 ## What changed
 
@@ -31,25 +31,32 @@ OpenCode 2.4.3 returns patch targets in `metadata.files` with `status` values `a
 
 - OpenCode 2.4.3 (tested)
 - Node 22.19 or newer
-- pi-lens 4.5.3, installed with the two packages it imports
 
-pi-lens 4.5.3 imports `@earendil-works/pi-tui` and `typebox` at load time but marks both as optional peer dependencies. npm skips optional peers, and `--include=peer` does not change that, so a plain `npm install pi-lens` cannot start. Install all three in the same prefix:
+pi-lens 4.5.3 imports `@earendil-works/pi-tui` and `typebox` at load time but marks both as optional peer dependencies. npm skips optional peers, and `--include=peer` does not change that, so a plain `npm install pi-lens` cannot start. This package declares all three as production dependencies, so a normal install places them next to pi-lens in its own `node_modules`.
 
-```sh
-# global install (typical)
-npm install -g pi-lens@4.5.3 @earendil-works/pi-tui@1.7.0 typebox@1.4.7
-
-# project-local install
-npm install pi-lens@4.5.3 @earendil-works/pi-tui@1.7.0 typebox@1.4.7
-```
-
-The prefix matters. The peers must sit next to pi-lens in the same `node_modules`, because pi-lens resolves them from its own location. The bridge cannot fix this.
-
-This is a packaging issue in pi-lens 4.5.3, the latest release at the time of writing. The upstream fix is to move both packages into `dependencies`. Until that lands, the combined install is the shortest route.
+That is a packaging issue in pi-lens 4.5.3, the latest release at the time of writing. The upstream fix is to move both packages into `dependencies`.
 
 ## Use
 
-Point the OpenCode plugin entry at this directory:
+Add the plugin to your OpenCode configuration:
+
+```jsonc
+{
+  "plugins": ["opencode-pi-lens"]
+}
+```
+
+OpenCode installs the package from npm. That install brings pi-lens 4.5.3 and the two peers with it, and the bridge prefers the pi-lens bundled alongside the plugin before falling back to PATH or a global npm root. No separate pi-lens install or configuration is needed.
+
+Leave the bridge's MCP registration enabled, and do not add a second `pi-lens` server.
+
+### Local development
+
+To load this working copy instead of the npm package, point the plugin entry at the absolute directory and install its dependencies there:
+
+```sh
+npm install
+```
 
 ```jsonc
 {
@@ -58,14 +65,11 @@ Point the OpenCode plugin entry at this directory:
       "package": "/absolute/path/to/opencode-pi-lens",
       "options": { "cooldownMs": 0 }
     }
-  ],
-  "formatter": false
+  ]
 }
 ```
 
-`cooldownMs` is optional. `0` removes the delay between analyses of the same file. Leave the bridge's MCP registration enabled, and do not add a second `pi-lens` server.
-
-You can also install the directory into a project (`npm install /path/to/opencode-pi-lens`) and use the package name `opencode-pi-lens` in the plugin entry.
+`cooldownMs` is optional. `0` removes the delay between analyses of the same file.
 
 ## Tests
 
@@ -73,7 +77,7 @@ You can also install the directory into a project (`npm install /path/to/opencod
 node --test test/*.test.ts
 ```
 
-13 tests cover patch extraction and partial delivery. Node strips the TypeScript types, so there is no build step.
+16 tests cover patch extraction, partial delivery, and resolver ordering. Node strips the TypeScript types, so there is no build step.
 
 ## Compatibility notes
 
