@@ -61,7 +61,7 @@ function readMetadataFiles(metadata: unknown): readonly string[] {
       return []
     }
     const { status, file } = item
-    if (typeof status !== "string" || typeof file !== "string") return []
+    if (typeof status !== "string" || typeof file !== "string" || file.length === 0) return []
     return status === "deleted" ? [] : [file]
   })
 }

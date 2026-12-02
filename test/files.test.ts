@@ -60,6 +60,21 @@ test("patch unions legacy and metadata targets, deduped and delete-free", () => 
   assert.deepEqual(files, ["a.ts", "c.ts"])
 })
 
+test("patch ignores an empty metadata file value", () => {
+  const files = editedFiles({
+    tool: "patch",
+    input: {},
+    output: {},
+    metadata: {
+      files: [
+        { status: "modified", file: "" },
+        { status: "added", file: "c.ts" },
+      ],
+    },
+  })
+  assert.deepEqual(files, ["c.ts"])
+})
+
 test("patch with neither carrier reports no files", () => {
   assert.deepEqual(editedFiles({ tool: "patch", input: {}, output: {} }), [])
 })

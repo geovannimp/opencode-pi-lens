@@ -18,7 +18,7 @@
 import { type Analysis, analyzeFile, classifyCoverage } from "./analyze.ts"
 import type { Config } from "./config.ts"
 import { type Cooldown, type Coverage, isExcluded } from "./coverage.ts"
-import { display, editedFiles, resolvePath, type ToolCompletion } from "./files.ts"
+import { editedFiles, resolvePath, type ToolCompletion } from "./files.ts"
 import { describe } from "./log.ts"
 import {
   type AnalysisPool,
@@ -28,6 +28,7 @@ import {
   createBackgroundQueue,
 } from "./pool.ts"
 import { parseReport, renderReport } from "./report.ts"
+import { partialDelivery } from "./partial.ts"
 import { LANGUAGE_NONE, type RunInput, fileToken, languageOfFile } from "./runs.ts"
 import {
   bridgeUnavailableNote,
@@ -261,14 +262,19 @@ export async function buildInjection(
         continue
       }
       if (coverage === "partial") {
-        const report = parseReport(analysis.stdout)
-        const total = report.findings.length + report.hidden
-        notifyFile(file, total > 0 ? { outcome: "findings", count: total } : { outcome: "clean" })
-        const block = renderReport(report, runtime.config.maxFindings, { partial: true })
-        blocks.push(
-          block ??
-            `pi-lens: ${display(runtime.directory, file)} not fully checked — diagnostics are incomplete (no findings reported).`,
+        const delivery = partialDelivery(
+          file,
+          runtime.directory,
+          analysis.stdout,
+          runtime.config.maxFindings,
         )
+        notifyFile(
+          file,
+          delivery.outcome === "findings"
+            ? { outcome: "findings", count: delivery.count }
+            : { outcome: "clean" },
+        )
+        blocks.push(delivery.block)
         continue
       }
       const report = parseReport(analysis.stdout)
