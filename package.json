@@ -1,0 +1,51 @@
+{
+  "name": "pi-lens-bridge",
+  "version": "2.2.4",
+  "description": "OpenCode V2 plugin that pushes pi-lens findings into agent context after edits, and settles pi-lens turn-end when a session execution finishes",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/meyverick/ocp.git",
+    "directory": "modules/pilens-bridge"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./tui": "./dist/tui.js"
+  },
+  "files": [
+    "index.ts",
+    "tui.tsx",
+    "src",
+    "dist"
+  ],
+  "peerDependencies": {
+    "@opentui/core": ">=0.6.8",
+    "@opentui/solid": ">=0.6.8",
+    "solid-js": ">=1.9.0"
+  },
+  "scripts": {
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "lint": "biome lint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "pack:audit": "node scripts/pack-audit.mjs",
+    "prepublishOnly": "node scripts/pack-audit.mjs",
+    "build": "tsc -p tsconfig.dist.json && bun scripts/build-tui.mjs",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.3",
+    "@opencode/plugin": "2.1.4",
+    "@opencode/theme": "2.1.4",
+    "@opentui/core": "0.6.8",
+    "@opentui/solid": "0.6.8",
+    "@types/node": "26.6.5",
+    "solid-js": "1.9.12",
+    "typescript": "7.0.2"
+  }
+}
