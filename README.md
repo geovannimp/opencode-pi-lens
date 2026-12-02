@@ -87,14 +87,13 @@ node --test test/*.test.ts
 
 ## Publishing
 
-The workflow in `.github/workflows/publish.yml` publishes on a published GitHub release or by manual dispatch.
+Both workflows need a repository secret named `NPM_TOKEN` with an npm automation token that can publish `opencode-pi-lens`.
 
-1. Add a repository secret named `NPM_TOKEN` with an npm automation token that can publish `opencode-pi-lens`.
-2. Set the version in `package.json`, commit, and push.
-3. Create a GitHub release with tag `v<version>` (for example `v2.2.5`).
-4. The workflow checks the tag against `package.json`, runs the tests, and publishes with provenance.
+`Release and publish` (`.github/workflows/release.yml`) is the normal path. Run it from the Actions tab. It reads the version from `package.json`, runs the tests, creates the `v<version>` tag and GitHub release, and publishes with provenance. It is safe to re-run after a failure: an existing tag must point to the same commit, an existing release is left alone, and an already published version stops the run.
 
-For npm trusted publishing, configure this repository and `publish.yml` as the package's trusted publisher on npmjs.com, then remove the `NODE_AUTH_TOKEN` line from the publish step. The workflow already grants `id-token: write`.
+`Publish npm package` (`.github/workflows/publish.yml`) publishes when you create a release yourself, or by manual dispatch with an optional dry run. A release created by the release workflow uses `GITHUB_TOKEN`, which does not trigger another workflow; the release workflow publishes in the same run.
+
+For npm trusted publishing, configure this repository and both workflows as the package's trusted publisher on npmjs.com, then remove the `NODE_AUTH_TOKEN` lines. The workflows already grant `id-token: write`.
 
 ## Upstream
 
