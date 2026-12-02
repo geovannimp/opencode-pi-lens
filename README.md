@@ -85,6 +85,17 @@ node --test test/*.test.ts
 - The patch fix is unit-tested only. The tested OpenCode 2.4.3 setup did not expose the `patch` tool to the model, so there is no runtime trace for it.
 - The TUI entry (`dist/tui.js`) is unchanged.
 
+## Publishing
+
+The workflow in `.github/workflows/publish.yml` publishes on a published GitHub release or by manual dispatch.
+
+1. Add a repository secret named `NPM_TOKEN` with an npm automation token that can publish `opencode-pi-lens`.
+2. Set the version in `package.json`, commit, and push.
+3. Create a GitHub release with tag `v<version>` (for example `v2.2.5`).
+4. The workflow checks the tag against `package.json`, runs the tests, and publishes with provenance.
+
+For npm trusted publishing, configure this repository and `publish.yml` as the package's trusted publisher on npmjs.com, then remove the `NODE_AUTH_TOKEN` line from the publish step. The workflow already grants `id-token: write`.
+
 ## Upstream
 
 Based on the published `pi-lens-bridge@2.2.4` source. The upstream repository is not public. The original README is kept as [README.upstream.md](README.upstream.md) for the options and behavior it documents.
