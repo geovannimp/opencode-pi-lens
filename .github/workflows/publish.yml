@@ -1,30 +1,30 @@
-name: Publish npm package
+name: Release and publish
 
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       dry_run:
-        description: Run tests and pack without publishing
+        description: Run tests and a staged-publish dry run without creating a release
         type: boolean
         default: false
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
 
 concurrency:
-  group: npm-publish
+  group: release-publish
   cancel-in-progress: false
 
 jobs:
-  publish:
+  release:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
-      - name: Check out the release
+      - name: Check out
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -32,26 +32,60 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
 
-      - name: Check release tag against package version
-        if: github.event_name == 'release'
-        env:
-          TAG: ${{ github.event.release.tag_name }}
+      - name: Read version
+        id: version
         run: |
           VERSION=$(node -p "require('./package.json').version")
-          if [ "$TAG" != "$VERSION" ] && [ "$TAG" != "v$VERSION" ]; then
-            echo "Release tag $TAG does not match package version $VERSION" >&2
-            exit 1
-          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Run tests
         run: npm test
 
-      - name: Publish dry run
-        if: github.event_name == 'workflow_dispatch' && inputs.dry_run
-        run: npm publish --access public --provenance --dry-run
-
-      - name: Publish
-        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
+      - name: Check tag and npm state
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --access public --provenance
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if git rev-parse "$TAG" >/dev/null 2>&1; then
+            if [ "$(git rev-parse "$TAG^{commit}")" != "$GITHUB_SHA" ]; then
+              echo "Tag $TAG exists and does not point to $GITHUB_SHA" >&2
+              exit 1
+            fi
+          fi
+          if npm view "opencode-pi-lens@$VERSION" version >/dev/null 2>&1; then
+            echo "Version $VERSION is already published" >&2
+            exit 1
+          fi
+
+      - name: Stage dry run
+        if: inputs.dry_run
+        run: npm stage publish --access public --dry-run
+
+      - name: Create release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists"
+            exit 0
+          fi
+          if ! git rev-parse "$TAG" >/dev/null 2>&1; then
+            git tag "$TAG" "$GITHUB_SHA"
+            git push origin "$TAG"
+          fi
+          gh release create "$TAG" --title "$TAG" --generate-notes --verify-tag
+
+      - name: Stage npm publish
+        if: ${{ !inputs.dry_run }}
+        run: |
+          npm stage publish --access public | tee stage-output.txt
+          {
+            echo "### npm stage created"
+            echo '```'
+            cat stage-output.txt
+            echo '```'
+            echo 'Approve with: `npm stage approve <stage-id> --otp <code>`'
+          } >> "$GITHUB_STEP_SUMMARY"

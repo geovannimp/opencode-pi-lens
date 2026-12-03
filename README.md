@@ -87,13 +87,21 @@ node --test test/*.test.ts
 
 ## Publishing
 
-Both workflows need a repository secret named `NPM_TOKEN` with an npm automation token that can publish `opencode-pi-lens`.
+`.github/workflows/publish.yml` is the only publish workflow. Run it from the Actions tab.
 
-`Release and publish` (`.github/workflows/release.yml`) is the normal path. Run it from the Actions tab. It reads the version from `package.json`, runs the tests, creates the `v<version>` tag and GitHub release, and publishes with provenance. It is safe to re-run after a failure: an existing tag must point to the same commit, an existing release is left alone, and an already published version stops the run.
+It reads the version from `package.json`, runs the tests, creates the `v<version>` tag and GitHub release, then stages the package with `npm stage publish` (`--dry-run` skips the release and the stage). It never publishes directly.
 
-`Publish npm package` (`.github/workflows/publish.yml`) publishes when you create a release yourself, or by manual dispatch with an optional dry run. A release created by the release workflow uses `GITHUB_TOKEN`, which does not trigger another workflow; the release workflow publishes in the same run.
+Approve the stage with 2FA:
 
-For npm trusted publishing, configure this repository and both workflows as the package's trusted publisher on npmjs.com, then remove the `NODE_AUTH_TOKEN` lines. The workflows already grant `id-token: write`.
+```sh
+npm stage list
+npm stage view <stage-id>
+npm stage approve <stage-id> --otp <code>
+```
+
+Configure one npm trusted publisher: repository `geovannimp/opencode-pi-lens`, workflow `publish.yml`. Leave `Allow npm publish` and `Allow npm dist-tag` unchecked; `npm stage publish` is always allowed.
+
+No `NPM_TOKEN` is needed. The workflow uses OIDC (`id-token: write`), and npm generates provenance on approval. The trusted publisher must complete its first successful stage within npm's two-day window.
 
 ## Upstream
 
